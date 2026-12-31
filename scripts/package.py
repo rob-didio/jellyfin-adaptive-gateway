@@ -22,7 +22,7 @@ def build(directory, target):
     binary = directory / ("gateway.exe" if target == "windows" else "gateway")
     run("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
         "-o", binary, ".", env=dict(os.environ, GOOS=target, GOARCH="amd64", CGO_ENABLED="0"))
-    paths = [binary, ROOT / "README.md", ROOT / "INSTALL.md", ROOT / "examples/policy.json"]
+    paths = [binary, ROOT / "LICENSE", ROOT / "README.md", ROOT / "INSTALL.md", ROOT / "examples/policy.json"]
     prefix = f"{NAME}-{target}-amd64"
     if target == "windows":
         path = DIST / (prefix + ".zip")
@@ -53,6 +53,7 @@ def plugin():
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(dll, "AdaptiveGateway/" + dll.name)
         z.write(ROOT / "INSTALL.md", "AdaptiveGateway/INSTALL.md")
+        z.write(ROOT / "LICENSE", "AdaptiveGateway/LICENSE")
     return path
 
 

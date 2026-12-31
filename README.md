@@ -70,3 +70,7 @@ go build -trimpath -o gateway .
 On Windows, use `-o gateway.exe`. Run the resulting executable with `-setup`, then with `-config gateway.json`. See [manual operation](INSTALL.md#manual-operation) for flags.
 
 For Windows and Linux x64 archives and SHA-256 checksums in `dist/0.1.1/`, run `python scripts/package.py` with Python 3.10+. Add `--plugin` to build the Jellyfin 12.4 dashboard with .NET 10 and NuGet. Builds are unsigned. The script does not publish files.
+
+## License
+
+Jellyfin Adaptive Gateway, including the optional dashboard plugin, is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). This license also applies to the project's v0.1.1 release. Third-party components retain their own licenses.
