@@ -30,6 +30,9 @@ func (b *pacedBody) Read(buf []byte) (int, error) {
 	if !time.Now().Before(b.end) {
 		return b.ReadCloser.Read(buf)
 	}
+	if err := b.ctx.Err(); err != nil {
+		return 0, err
+	}
 	n, err := b.ReadCloser.Read(buf[:min(len(buf), 32<<10)])
 	if n == 0 {
 		return n, err
