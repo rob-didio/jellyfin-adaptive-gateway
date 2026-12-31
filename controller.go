@@ -20,6 +20,10 @@ type delivery struct {
 	bytes int64
 }
 type flow struct {
+	// Status follows completed upstream media, independently of the bitrate
+	// controller's request and playback-report timestamps.
+	mediaAt                  time.Time
+	stopped                  bool
 	recovery                 bufferRecovery
 	blockedProbe, probedRate int
 	key                      string
@@ -517,6 +521,23 @@ func (c *controller) headers(r *http.Response, q url.Values) {
 	}
 	c.Lock()
 	defer c.Unlock()
+	if c.key == key && !c.native && r.Body != nil && r.ContentLength != 0 {
+		// Wrap the final body after TS alignment, including chunked segments.
+		// A late response from an earlier stream must not revive its status.
+		generation := c.generation
+		defer func() {
+			r.Body = &measuredBody{ReadCloser: r.Body, expected: r.ContentLength, done: func(size int64) {
+				if size <= 0 {
+					return
+				}
+				c.Lock()
+				defer c.Unlock()
+				if c.generation == generation && !c.stopped {
+					c.mediaAt = time.Now()
+				}
+			}}
+		}()
+	}
 	if c.key == key && n == c.lastRequested && r.ContentLength > 0 {
 		now := time.Now()
 		if !c.native && !c.restartAt.IsZero() {

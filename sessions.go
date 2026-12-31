@@ -91,8 +91,9 @@ func (reg *registry) snapshot(now time.Time) []streamView {
 	for _, s := range reg.active {
 		c := s.c
 		c.Lock()
-		if c.rate > 0 && !c.native && now.Sub(s.last) < 90*time.Second {
-			v := streamView{s.number, c.rate / 1000, int(c.lead(c.lastRequested, now, 3*time.Second).Seconds()), int(now.Sub(s.last).Seconds()), c.paused, c.trialFrom != 0}
+		age := now.Sub(c.mediaAt)
+		if c.rate > 0 && !c.native && !c.stopped && !c.mediaAt.IsZero() && age < 90*time.Second {
+			v := streamView{s.number, c.rate / 1000, int(c.lead(c.lastRequested, now, 3*time.Second).Seconds()), max(0, int(age.Seconds())), c.paused, c.trialFrom != 0}
 			views = append(views, v)
 		}
 		c.Unlock()
@@ -250,6 +251,7 @@ func (reg *registry) report(r *http.Request, stop bool) {
 	if stop {
 		s.c.Lock()
 		s.c.paused = true
+		s.c.stopped = true
 		s.c.clock = playClock{}
 		s.c.Unlock()
 	} else {

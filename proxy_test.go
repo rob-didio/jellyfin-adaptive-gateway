@@ -160,3 +160,61 @@ func TestNonLocalPrefetch(t *testing.T) {
 		t.Fatal("destination changed")
 	}
 }
+
+func TestStatusNeedsSuccessfulMedia(t *testing.T) {
+	t.Chdir(t.TempDir())
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Query().Get("outcome") {
+		case "failed":
+			http.NotFound(w, r)
+		case "empty":
+			w.WriteHeader(http.StatusOK)
+		case "chunked":
+			w.(http.Flusher).Flush()
+			w.Write(make([]byte, 188))
+		default:
+			w.Header().Set("Content-Length", "188")
+			w.WriteHeader(http.StatusPartialContent)
+			w.Write(make([]byte, 188))
+		}
+	}))
+	defer upstream.Close()
+	origin, _ := url.Parse(upstream.URL)
+	reg := new(registry)
+	proxy := gateway(origin, reg, netip.Addr{})
+	for _, tc := range []struct {
+		path        string
+		code, count int
+	}{
+		{"a&outcome=failed", 404, 0},
+		{"a&outcome=empty", 200, 0},
+		{"a", 206, 1}, // Same session successfully retries.
+		{"b&outcome=chunked", 200, 2},
+	} {
+		w := send(proxy, segmentPath+tc.path)
+		if got := len(reg.snapshot(time.Now())); w.Code != tc.code || got != tc.count {
+			t.Fatalf("%s: HTTP %d, %d active streams, want HTTP %d and %d", tc.path, w.Code, got, tc.code, tc.count)
+		}
+	}
+	req := httptest.NewRequest("POST", "/Sessions/Playing/Stopped", strings.NewReader(`{"PlaySessionId":"a"}`))
+	reg.report(req, true)
+	if got := reg.snapshot(time.Now()); len(got) != 1 || got[0].Number != 2 {
+		t.Fatal("stopped stream still active", got)
+	}
+	if len(reg.snapshot(time.Now().Add(91*time.Second))) != 0 {
+		t.Fatal("stale stream still active")
+	}
+}
+
+func TestPartialMediaDoesNotActivateStatus(t *testing.T) {
+	r := httptest.NewRequest("GET", segmentPath+"short", nil)
+	key, n := segmentKey(r, r.URL.Query())
+	c := &controller{flow: flow{key: key, lastRequested: n, rate: 2500000}}
+	resp := &http.Response{Request: r, ContentLength: 376, Body: io.NopCloser(bytes.NewReader(make([]byte, 188)))}
+	c.headers(resp, r.URL.Query())
+	io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if !c.mediaAt.IsZero() {
+		t.Fatal("incomplete segment reported as active")
+	}
+}
