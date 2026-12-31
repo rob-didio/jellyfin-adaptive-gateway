@@ -1,4 +1,6 @@
-# Install Jellyfin Adaptive Gateway
+# Install Adaptive Gateway
+
+[Get the beta from GitHub Releases](https://github.com/rob-didio/jellyfin-adaptive-gateway/releases). Select a release marked **Pre-release** for beta testing. Older v0.1.1 files use the previous project name.
 
 Start with one device. Keep the original Jellyfin address so you can switch back at any time. The gateway runs alongside Jellyfin. You can leave Jellyfin running throughout the basic installation.
 
@@ -11,7 +13,7 @@ Start with one device. Keep the original Jellyfin address so you can switch back
 
 ### Verify a download
 
-Compare the archive's SHA-256 digest with its entry in `SHA256SUMS` before extracting. On Windows, use `Get-FileHash .\jellyfin-adaptive-gateway-0.1.1-windows-amd64.zip -Algorithm SHA256` in PowerShell. On Linux, use `sha256sum jellyfin-adaptive-gateway-0.1.1-linux-amd64.tar.gz`. If the values differ, stop and get a fresh copy. These checks detect a changed download. The builds are unsigned.
+Compare the archive's SHA-256 digest with its entry in `SHA256SUMS` before extracting. On Windows, use `Get-FileHash .\adaptive-gateway-0.2.0-beta.1-windows-amd64.zip -Algorithm SHA256` in PowerShell. On Linux, use `sha256sum adaptive-gateway-0.2.0-beta.1-linux-amd64.tar.gz`. If the values differ, stop and get a fresh copy. These checks detect a changed download. The builds are unsigned.
 
 ## Windows
 
@@ -21,11 +23,11 @@ Compare the archive's SHA-256 digest with its entry in `SHA256SUMS` before extra
 
 ## Linux
 
-Extract the release tarball into a private directory as an ordinary user. For version 0.1.1, run the following in the download folder.
+Extract the release tarball into a private directory as an ordinary user. For version 0.2.0-beta.1, run the following in the download folder.
 
 ```sh
-tar -xzf jellyfin-adaptive-gateway-0.1.1-linux-amd64.tar.gz
-cd jellyfin-adaptive-gateway-0.1.1-linux-amd64
+tar -xzf adaptive-gateway-0.2.0-beta.1-linux-amd64.tar.gz
+cd adaptive-gateway-0.2.0-beta.1-linux-amd64
 ./start.sh
 ```
 
@@ -42,6 +44,10 @@ Keep the terminal session open. Use the same launcher for subsequent starts. No 
 Look for **Checks passed**, followed by **listening**. Setup saves `gateway.json` in the extracted folder. The launcher starts the gateway and prints its URL. The `state` directory holds playback settings and status. Keep this directory private and use a separate one per gateway.
 
 To change settings, stop the gateway with Ctrl+C when nobody is watching. Open a terminal in the extracted folder. Run `.\gateway.exe -setup` on Windows or `./gateway -setup` on Linux, then start the launcher again. Failed checks leave your previous settings intact.
+
+The example below shows local access. Choose option 2 for direct Tailscale access. The port shown is an example.
+
+![Guided setup example](docs/setup.png)
 
 ## Connect Infuse
 
@@ -84,6 +90,8 @@ For an existing Jellyfin Compose stack, add the gateway service and named volume
 In the standalone project, run `docker compose down` to stop and remove the container while retaining the volume. In a shared stack use `docker compose stop gateway` to avoid stopping Jellyfin.
 
 ## Optional dashboard
+
+![Dashboard showing sample playback data](docs/dashboard.png)
 
 The plugin is a separate download ending in `plugin-jellyfin-12.4.zip`. Install it only after the gateway works. Both processes must be able to read and write the same private directory.
 

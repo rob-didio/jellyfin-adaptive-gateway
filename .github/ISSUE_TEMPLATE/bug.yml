@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a setup or playback problem with steps to reproduce.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Omit raw logs, URLs, headers, credentials, private paths, IPs, device IDs and media titles.
+        Report security issues privately. [Test guide](https://github.com/rob-didio/jellyfin-adaptive-gateway/blob/main/BETA.md)
+  - type: input
+    id: versions
+    attributes:
+      label: Gateway, Jellyfin and player versions
+      placeholder: "0.2.0-beta.1, Jellyfin 12.4, Infuse on iOS"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Server OS, installation type, encoder and network
+      placeholder: "Windows x64, native ZIP, Intel Quick Sync, cellular over Tailscale"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options:
+        - Setup failed
+        - Playback would not start
+        - Stalls or quality issues
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Steps, expected behavior and what happened
+      description: Include the preset, time to first picture, stalls, quality changes, and seek or resume behavior if known.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed personal information, credentials and raw logs.
+          required: true

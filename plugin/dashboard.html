@@ -1,19 +1,19 @@
 <!doctype html>
-<html><head><title>Adaptive Gateway</title></head>
+<html><head><meta charset="utf-8"><title>Adaptive Gateway</title></head>
 <body><div id="adaptiveGatewayPage" data-role="page" class="page type-interior pluginConfigurationPage">
 <div data-role="content"><div class="content-primary" style="max-width:50em">
 <h1>Adaptive Gateway</h1>
 <div class="paperList" style="padding:1.25em">
 <strong id="agHealth" role="status">Connecting…</strong>
 <div id="agStreams" style="margin-top:1em"></div>
-<div class="fieldDescription">Lead is estimated from player progress. A dash means the estimate is unavailable.</div>
+<div class="fieldDescription">Time ahead is estimated from player progress. A dash means the estimate is unavailable.</div>
 </div>
 <form id="agForm"><fieldset id="agFields" disabled style="border:0;padding:0;margin:1.5em 0">
 <h2>New playback sessions</h2>
 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="agEnabled"><span>Adapt compatible HLS streams</span></label>
 <div class="selectContainer"><label class="selectLabel" for="agCold">Starting video limit without recent measurements</label>
 <select is="emby-select" id="agCold"><option value="1250">1.25 Mbps</option><option value="2500">2.5 Mbps</option><option value="3500">3.5 Mbps</option></select></div>
-<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="agProbe"><span>Try one higher bitrate when the buffer is full</span></label>
+<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="agProbe"><span>Try one higher bitrate when enough video is buffered</span></label>
 <h2>Who gets adaptive playback?</h2>
 <p>Separate entries with commas. Leave a field empty to allow all values. Each filled field must match.</p>
 <div class="inputContainer"><label for="agClients">Client names</label><input is="emby-input" id="agClients" placeholder="Infuse"></div>
