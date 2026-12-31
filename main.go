@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -19,6 +20,9 @@ import (
 	"syscall"
 	"time"
 )
+
+//go:embed VERSION
+var version string
 
 type originKey struct{}
 type sessionKey struct{}
@@ -174,7 +178,12 @@ func run() error {
 	setup := flag.Bool("setup", false, "guide setup and save gateway.json in the working directory")
 	config := flag.String("config", "", "load listen and upstream from a settings file")
 	check := flag.Bool("check", false, "check port, state directory, policy and Jellyfin, then exit")
+	showVersion := flag.Bool("version", false, "print the gateway version and exit")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(strings.TrimSpace(version))
+		return nil
+	}
 	if flag.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments. Run with -help for options")
 	}
@@ -274,7 +283,7 @@ func run() error {
 			}
 		}
 	}()
-	log.Printf("Adaptive Gateway 0.1.1 listening on %s", l.Addr())
+	log.Printf("Adaptive Gateway %s listening on %s", strings.TrimSpace(version), l.Addr())
 	if !*tail && *config != "" {
 		printAddress(*addr)
 	}

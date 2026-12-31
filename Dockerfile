@@ -1,6 +1,6 @@
 FROM golang:1.25-alpine AS build
 WORKDIR /src
-COPY go.mod *.go ./
+COPY go.mod VERSION *.go ./
 RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o /gateway . && mkdir /state
 
 FROM scratch

@@ -1,7 +1,7 @@
 services:
   gateway:
     build: .
-    image: jellyfin-adaptive-gateway:0.1.1
+    image: adaptive-gateway:local
     restart: unless-stopped
     user: "${JAG_UID:-1000}:${JAG_GID:-1000}"
     ports:
