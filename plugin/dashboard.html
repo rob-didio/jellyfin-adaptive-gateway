@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><title>Adaptive Gateway</title></head>
+<body><div id="adaptiveGatewayPage" data-role="page" class="page type-interior pluginConfigurationPage">
+<div data-role="content"><div class="content-primary" style="max-width:50em">
+<h1>Adaptive Gateway</h1>
+<div class="paperList" style="padding:1.25em">
+<strong id="agHealth" role="status">Connecting…</strong>
+<div id="agStreams" style="margin-top:1em"></div>
+<div class="fieldDescription">Lead is estimated from player progress. A dash means the estimate is unavailable.</div>
+</div>
+<form id="agForm"><fieldset id="agFields" disabled style="border:0;padding:0;margin:1.5em 0">
+<h2>New playback sessions</h2>
+<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="agEnabled"><span>Adapt compatible HLS streams</span></label>
+<div class="selectContainer"><label class="selectLabel" for="agCold">Starting video limit without recent measurements</label>
+<select is="emby-select" id="agCold"><option value="1250">1.25 Mbps</option><option value="2500">2.5 Mbps</option><option value="3500">3.5 Mbps</option></select></div>
+<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="agProbe"><span>Try one higher bitrate when the buffer is full</span></label>
+<h2>Who gets adaptive playback?</h2>
+<p>Separate entries with commas. Leave a field empty to allow all values. Each filled field must match.</p>
+<div class="inputContainer"><label for="agClients">Client names</label><input is="emby-input" id="agClients" placeholder="Infuse"></div>
+<div class="inputContainer"><label for="agDevices">Device IDs</label><input is="emby-input" id="agDevices"></div>
+<div class="inputContainer"><label for="agUsers">Jellyfin user IDs</label><input is="emby-input" id="agUsers"></div>
+<button is="emby-button" type="submit" class="raised button-submit block"><span>Save settings</span></button>
+<div id="agResult" role="status"></div>
+</fieldset></form></div></div>
+<script>
+(function(){
+const page=document.getElementById('adaptiveGatewayPage'), el=id=>page.querySelector('#ag'+id);
+let timer;
+const list=id=>el(id).value.split(',').map(s=>s.trim()).filter(Boolean);
+async function refresh(init){
+ try {
+  const raw=await ApiClient.getJSON(ApiClient.getUrl('AdaptiveGateway'));
+  const data=JSON.parse(JSON.stringify(raw).replace(/"([A-Z])([a-zA-Z]+)":/g,(_,a,b)=>'"'+a.toLowerCase()+b+'":'));
+  if(init){
+   const p=data.policy;
+   el('Enabled').checked=p.enabled; el('Probe').checked=p.probe; el('Cold').value=p.coldKbps;
+   for(const k of ['Clients','Devices','Users']) el(k).value=(p[k.toLowerCase()]||[]).join(', ');
+   el('Fields').disabled=false;
+  }
+  const s=data.status,live=s&&Date.now()/1000-s.updated<18;
+  el('Health').textContent=!live?'Waiting for gateway heartbeat':!s.policyValid?'Invalid policy':(s.enabled?'Online':'Pass-through')+' · CPU '+Math.round(s.cpu)+'%';
+  el('Streams').replaceChildren();
+  if(live && !s.streams.length) el('Streams').textContent='No active adaptive streams';
+  if(live) for (const v of s.streams){
+    const row=document.createElement('div');
+    row.textContent='Stream '+v.number+' · '+v.videoKbps/1000+' Mbps · '+(v.leadSeconds?v.leadSeconds+' s':'—')+' ahead'+(v.paused?' · Paused':v.trial?' · Testing higher rate':'');
+    el('Streams').append(row);
+  }
+ } catch {el('Health').textContent='Cannot read gateway data. Check JAG_STATE_DIR, permissions and policy.json.';}
+}
+el('Form').addEventListener('submit',async function(e){
+ e.preventDefault();
+ const policy={enabled:el('Enabled').checked,probe:el('Probe').checked,coldKbps:Number(el('Cold').value),clients:list('Clients'),users:list('Users'),devices:list('Devices')};
+ try{
+  await ApiClient.ajax({type:'POST',url:ApiClient.getUrl('AdaptiveGateway/Policy'),data:JSON.stringify(policy),contentType:'application/json'});
+  el('Result').textContent='Saved for new sessions.';
+ }catch{el('Result').textContent='Save failed. Check the settings and directory permissions.';}
+});
+page.addEventListener('pageshow',()=>{clearInterval(timer);refresh(true);timer=setInterval(()=>refresh(false),5000);});
+page.addEventListener('pagehide',()=>clearInterval(timer));
+})();
+</script></div></body></html>

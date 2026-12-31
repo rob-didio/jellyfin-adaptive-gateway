@@ -1,0 +1,18 @@
+services:
+  gateway:
+    build: .
+    image: jellyfin-adaptive-gateway:0.1.1
+    restart: unless-stopped
+    user: "${JAG_UID:-1000}:${JAG_GID:-1000}"
+    ports:
+      - "127.0.0.1:${JAG_PORT:-18098}:18098"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["-listen", "0.0.0.0:18098", "-state", "/state", "-upstream", "${JAG_UPSTREAM:-http://host.docker.internal:8096}"]
+    volumes:
+      - gateway-state:/state
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  gateway-state:

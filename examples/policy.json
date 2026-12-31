@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "coldKbps": 2500,
+  "probe": true,
+  "clients": [],
+  "devices": [],
+  "users": []
+}

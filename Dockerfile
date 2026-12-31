@@ -1,0 +1,13 @@
+FROM golang:1.25-alpine AS build
+WORKDIR /src
+COPY go.mod *.go ./
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o /gateway . && mkdir /state
+
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build --chown=1000:1000 /state /state
+COPY --from=build /gateway /gateway
+USER 1000:1000
+EXPOSE 18098
+ENTRYPOINT ["/gateway"]
+CMD ["-listen", "0.0.0.0:18098", "-upstream", "http://jellyfin:8096", "-state", "/state"]
